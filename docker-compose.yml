@@ -10,6 +10,7 @@ services:
       - ./angie/angie.conf.template:/etc/angie.conf.template:ro
       - ./angie/acme:/var/lib/angie/acme/
       - ./angie/index.html:/var/www/html/index.html
+      - ./angie/configs:/var/www/configs
             
     networks:
       - app-network
