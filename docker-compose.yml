@@ -20,7 +20,7 @@ services:
       # задаем переменные среды
       args:
         DOMAIN_URL: ${DOMAIN_URL}
-        CONFIG_URL ${CONFIG_URL}
+        CONFIG_URL: ${CONFIG_URL}
     
     env_file:
       - .env
