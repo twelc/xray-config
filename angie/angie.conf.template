@@ -7,7 +7,7 @@ events {
 http {
 
    
-    acme_client letsencrypt https://acme-v02.api.letsencrypt.org/directo>
+    acme_client letsencrypt https://acme-v02.api.letsencrypt.org/directory challenge=alpn;
   
 
     resolver 127.0.0.11 ipv6=off;
