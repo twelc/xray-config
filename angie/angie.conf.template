@@ -6,17 +6,13 @@ events {
 
 http {
 
-    acme_client letsencrypt https://acme-v02.api.letsencrypt.org/directory;
+    acme_client letsencrypt https://letsencrypt.org challenge=tls-alpn-01; 
      
-    acme_client duckdns https://acme-v02.api.letsencrypt.org/directory;  
+  
 
     resolver 127.0.0.11;
     
-    server {
-        listen 80;
-        server_name $DOMAIN_URL;
-        return 301 https://$DOMAIN_URL/$request_uri;
-        }
+
         
     server {
         listen       443 ssl;
