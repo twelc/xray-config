@@ -6,11 +6,11 @@ events {
 
 http {
 
-    acme_client letsencrypt https://letsencrypt.org challenge=tls-alpn-01; 
-     
+   
+    acme_client letsencrypt https://acme-v02.api.letsencrypt.org/directo>
   
 
-    resolver 127.0.0.11;
+    resolver 127.0.0.11 ipv6=off;
     
 
         

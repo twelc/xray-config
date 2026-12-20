@@ -70,8 +70,9 @@
         "type": "field",
         "domain": [
           "geosite:category-ru",
-          "regexp:.*\\ru$",
-          "regexp:.*\\xn--p1ai$"
+          "domain:ru",
+          "domain:su",
+          "domain:xn--p1ai"
         ],
         "outboundTag": "block"
       },
