@@ -20,7 +20,7 @@
         "xhttpSettings": {
           "host": "${DOMAIN_URL}",
           "path": "/public",
-          "mode": "packet-up",
+          "mode": "auto",
           "extra": {
             "headers": {
               "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:145.0) Gecko/20100101 Firefox/145.0",
@@ -60,8 +60,18 @@
     "rules": [
       {
         "type": "field",
+        "ip": [
+          "geoip:ru",
+          "geoip:private"
+        ],
+        "outboundTag": "block"
+      },
+      {
+        "type": "field",
         "domain": [
-          "geoip:ru"
+          "geosite:category-ru",
+          "regexp:.*\\ru$",
+          "regexp:.*\\xn--p1ai$"
         ],
         "outboundTag": "block"
       },
