@@ -19,7 +19,7 @@
         "network": "xhttp",
         "xhttpSettings": {
           "host": "${DOMAIN_URL}",
-          "path": "/public",
+          "path": "${XRAY_PATH}",
           "mode": "packet-up",
           "extra": {
             "headers": {

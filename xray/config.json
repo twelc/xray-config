@@ -19,7 +19,7 @@
         "network": "xhttp",
         "xhttpSettings": {
           "host": "${DOMAIN_URL}",
-          "path": "/public",
+          "path": "${XRAY_PATH}",
           "mode": "auto",
           "extra": {
             "headers": {
@@ -39,10 +39,6 @@
     }
   ],
   "outbounds": [
-    {
-      "tag": "direct",
-      "protocol": "freedom"
-    },
     {
       "tag": "warp",
       "protocol": "socks",
@@ -81,7 +77,7 @@
         "domain": [
           "geosite:youtube"
         ],
-        "outboundTag": "direct"
+        "outboundTag": "warp"
       },
       {
         "type": "field",
