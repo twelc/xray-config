@@ -1,37 +1,41 @@
 services:
 
-  angie:
-    container_name: angie 
+  angie-eu:
+    container_name: angie-eu
+    profiles: ["eu"]
     restart: always
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./angie/angie.conf.template:/etc/angie.conf.template:ro
-      - ./angie/acme:/var/lib/angie/acme/
-      - ./angie/index.html:/var/www/html/index.html
-      - ./angie/configs:/var/www/configs
-            
+      - ./angie-eu/angie.conf.template:/etc/angie.conf.template:ro
+      - ./angie-eu/acme:/var/lib/angie/acme/
+      - ./angie-eu/index.html:/var/www/html/index.html
+
     networks:
-      - app-network
+      - app-network-eu
     build:
-      context: ./angie
+      context: ./angie-eu
       dockerfile: Dockerfile
       # задаем переменные среды
       args:
-        DOMAIN_URL: ${DOMAIN_URL}
-        CONFIG_URL: ${CONFIG_URL}
-    
+        XRAY_URL: ${XRAY_URL}
+        XRAY_PATH: ${XRAY_PATH}
+
     env_file:
       - .env
-    
+
+    depends_on:
+      - xray-eu
+
     logging:
       options:
         max-size: "50m"
         max-file: "5"
 
-  warp:
-    container_name: warp
+  warp-eu:
+    container_name: warp-eu
+    profiles: ["eu"]
     image: caomingjun/warp
     restart: always
     device_cgroup_rules:
@@ -58,25 +62,80 @@ services:
       # - net.ipv6.conf.all.forwarding=1
       # - net.ipv6.conf.all.accept_ra=2
     volumes:
-      - ./warp:/var/lib/cloudflare-warp
+      - ./warp-eu:/var/lib/cloudflare-warp
     networks:
-      - app-network
+      - app-network-eu
 
-
-  xray:
-    container_name: xray
-    build: ./xray
+  xray-eu:
+    container_name: xray-eu
+    profiles: ["eu"]
+    build: ./xray-eu
     restart: always
     env_file: .env
-    ports:
-      - "127.0.0.1:3000:3000"
+    expose:
+      - "3000"
     networks:
-      - app-network
-    volumes:    
-      - "./xray/config.json:/etc/xray/config.template.json"
-      - "./xray/geoip.dat:/usr/share/xray/geoip.dat"
-      - "./xray/geosite.dat:/usr/share/xray/geosite.dat"
-  
+      - app-network-eu
+    volumes:
+      - "./xray-eu/config.json:/etc/xray/config.template.json"
+    logging:
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  angie-ru:
+    container_name: angie-ru
+    profiles: ["ru"]
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./angie-ru/angie.conf.template:/etc/angie.conf.template:ro
+      - ./angie-ru/acme:/var/lib/angie/acme/
+      - ./angie-ru/configs:/var/www/configs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - app-network-ru
+    build:
+      context: ./angie-ru
+      dockerfile: Dockerfile
+      # задаем переменные среды
+      args:
+        DOMAIN_URL: ${DOMAIN_URL}
+        CONFIG_URL: ${CONFIG_URL}
+        XRAY_PATH: ${XRAY_PATH}
+    env_file:
+      - .env
+
+    depends_on:
+      - xray-ru
+
+    logging:
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  xray-ru:
+    container_name: xray-ru
+    profiles: ["ru"]
+    build: ./xray-ru
+    restart: always
+    env_file: .env
+    expose:
+      - "3000"
+    networks:
+      - app-network-ru
+    volumes:
+      - "./xray-ru/config.json:/etc/xray/config.template.json"
+    logging:
+      options:
+        max-size: "50m"
+        max-file: "5"
+
 networks:
-  app-network:
+  app-network-eu:
+    driver: bridge
+  app-network-ru:
     driver: bridge

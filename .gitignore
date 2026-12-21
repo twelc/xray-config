@@ -1,2 +1,6 @@
 .env
-warp/*
+angie-eu/acme/*
+angie-ru/acme/*
+angie-ru/configs/*
+!angie-ru/configs/.gitkeep
+warp-eu/*

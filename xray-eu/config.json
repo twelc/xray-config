@@ -1,6 +1,13 @@
 {
   "log": {
-    "loglevel": "none"
+    "loglevel": "warning"
+  },
+  "observatory": {
+    "subjectSelector": [
+      "warp-eu"
+    ],
+    "probeURL": "https://cloudflare.com/cdn-cgi/trace",
+    "probeInterval": "10s"
   },
   "inbounds": [
     {
@@ -18,7 +25,7 @@
       "streamSettings": {
         "network": "xhttp",
         "xhttpSettings": {
-          "host": "${DOMAIN_URL}",
+          "host": "${XRAY_URL}",
           "path": "${XRAY_PATH}",
           "mode": "auto",
           "extra": {
@@ -31,8 +38,8 @@
             },
             "xPaddingBytes": "100-1000",
             "noSSEHeader": false,
-            "scMaxEachPostBytes": 2000000,
-            "scMaxBufferedPosts": 50
+            "scMaxEachPostBytes": "500000-1000000",
+            "scMaxBufferedPosts": 20
           }
         }
       }
@@ -40,10 +47,14 @@
   ],
   "outbounds": [
     {
-      "tag": "warp",
+      "tag": "direct",
+      "protocol": "freedom"
+    },
+    {
+      "tag": "warp-eu",
       "protocol": "socks",
       "settings": {
-        "address": "warp",
+        "address": "warp-eu",
         "port": 1080
       }
     },
@@ -53,6 +64,7 @@
     }
   ],
   "routing": {
+    "domainStrategy": "AsIs",
     "rules": [
       {
         "type": "field",
@@ -75,16 +87,51 @@
       {
         "type": "field",
         "domain": [
-          "geosite:youtube"
+          "geosite:youtube",
+          "domain:youtube.com",
+          "domain:googlevideo.com",
+          "domain:ytimg.com",
+          "domain:youtube-nocookie.com",
+          "domain:youtubei.googleapis.com"
         ],
-        "outboundTag": "warp"
+        "outboundTag": "direct"
       },
       {
         "type": "field",
         "domain": [
-          "geosite:google"
+          "geosite:google",
+          "domain:gemini.google.com",
+          "domain:aistudio.google.com",
+          "domain:notebooklm.google.com",
+          "domain:notebooklm.google",
+          "domain:ai.google.dev",
+          "domain:deepmind.google",
+          "domain:labs.google",
+          "domain:makersuite.google.com",
+          "domain:clients6.google.com",
+          "domain:googleapis.com",
+          "domain:accounts.google.com",
+          "domain:gstatic.com",
+          "domain:googleusercontent.com"
         ],
-        "outboundTag": "warp"
+        "balancerTag": "warp-egress"
+      },
+      {
+        "type": "field",
+        "network": "tcp,udp",
+        "outboundTag": "direct"
+      }
+    ],
+    "balancers": [
+      {
+        "tag": "warp-egress",
+        "selector": [
+          "warp-eu"
+        ],
+        "strategy": {
+          "type": "leastping"
+        },
+        "fallbackTag": "direct"
       }
     ]
   }

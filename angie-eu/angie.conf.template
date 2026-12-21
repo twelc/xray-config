@@ -1,0 +1,51 @@
+worker_processes 1;
+
+events {
+
+}
+
+http {
+
+    acme_client letsencrypt https://acme-v02.api.letsencrypt.org/directory challenge=alpn;
+
+    resolver 127.0.0.11 ipv6=off;
+
+    server {
+        listen       443 ssl;
+        http2 on;
+
+        server_name $XRAY_URL;
+        acme letsencrypt;
+
+        ssl_certificate $acme_cert_letsencrypt;
+        ssl_certificate_key $acme_cert_key_letsencrypt;
+
+        http2_max_concurrent_streams 512;
+        http2_max_requests 100000;
+        keepalive_requests 100000;
+
+        location / {
+                root /var/www/html;
+                index index.html;
+                try_files $uri $uri/ =404;
+        }
+
+        location $XRAY_PATH {
+                proxy_pass http://xray-eu:3000;
+                proxy_http_version 1.1;
+                proxy_set_header Host $host;
+                proxy_set_header Connection "";
+
+                # Критично для XHTTP: отключаем буферизацию и лимиты на размер тела запроса
+                proxy_request_buffering off;
+                proxy_buffering off;
+                client_max_body_size 0;
+
+                # Чтобы долгие потоки (stream-up / stream-one) не рвались по таймауту
+                proxy_read_timeout 3600s;
+                proxy_send_timeout 3600s;
+                client_body_timeout 3600s;
+                send_timeout 3600s;
+        }
+    }
+}

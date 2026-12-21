@@ -1,6 +1,6 @@
 {
   "log": {
-    "loglevel": "none"
+    "loglevel": "warning"
   },
   "inbounds": [
     {
@@ -20,7 +20,7 @@
         "xhttpSettings": {
           "host": "${DOMAIN_URL}",
           "path": "${XRAY_PATH}",
-          "mode": "packet-up",
+          "mode": "auto",
           "extra": {
             "headers": {
               "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:145.0) Gecko/20100101 Firefox/145.0",
@@ -31,8 +31,8 @@
             },
             "xPaddingBytes": "100-1000",
             "noSSEHeader": false,
-            "scMaxEachPostBytes": 1000000,
-            "scMaxBufferedPosts": 30
+            "scMaxEachPostBytes": "500000-1000000",
+            "scMaxBufferedPosts": 20
           }
         }
       }
@@ -40,15 +40,33 @@
   ],
   "outbounds": [
     {
-      "tag": "direct",
-      "protocol": "freedom"
-    },
-    {
-      "tag": "warp",
-      "protocol": "socks",
+      "tag": "eu",
+      "protocol": "vless",
       "settings": {
-        "address": "warp",
-        "port": 1080
+        "vnext": [
+          {
+            "address": "${XRAY_IP}",
+            "port": 443,
+            "users": [
+              {
+                "id": "${CLIENT_ID}",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "${XRAY_URL}"
+        },
+        "xhttpSettings": {
+          "host": "${XRAY_URL}",
+          "path": "${XRAY_PATH}",
+          "mode": "auto"
+        }
       }
     },
     {
@@ -60,24 +78,21 @@
     "rules": [
       {
         "type": "field",
-        "domain": [
-          "geoip:ru"
+        "ip": [
+          "geoip:ru",
+          "geoip:private"
         ],
         "outboundTag": "block"
       },
       {
         "type": "field",
         "domain": [
-          "geosite:youtube"
+          "geosite:category-ru",
+          "domain:ru",
+          "domain:su",
+          "domain:xn--p1ai"
         ],
-        "outboundTag": "direct"
-      },
-      {
-        "type": "field",
-        "domain": [
-          "geosite:google"
-        ],
-        "outboundTag": "warp"
+        "outboundTag": "block"
       }
     ]
   }
