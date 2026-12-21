@@ -2,8 +2,8 @@
 
 каскад vpn: ru -> eu.
 
-сайт живет отдельно в `hackaton` и разворачивается без vpn.
-на ru vps бд и web берутся из `hackaton`, angie и xray — отсюда.
+сайт-заглука живёт отдельно и разворачивается без vpn.
+на ru vps бд и бекенд сайта-заглушки разворачиваются отдельно, angie и xray — отсюда.
 
 ## Структура
 
@@ -11,10 +11,10 @@
     xray-ru/         inbound от клиента, outbound в eu
     angie-eu/        TLS и vpn-вход на домене eu
     xray-eu/         финальная маршрутизация: warp / direct / block
-
-геодата (`geoip.dat`, `geosite.dat`) в папках не хранится — скачивается при билде.
     warp-eu/         локальный socks Cloudflare WARP (1080)
     docker-compose.yml  сервисы разнесены по профилям ru и eu
+
+геодата (`geoip.dat`, `geosite.dat`) в папках не хранится — скачивается при билде.
 
 запуск без `--profile` не поднимает ничего — профиль обязателен.
 
@@ -24,7 +24,7 @@
       | HTTPS, SNI = DOMAIN_URL, секретный путь XRAY_PATH
       v
     RU :443  angie-ru
-      +-- /                   -> host.docker.internal:3000   сайт
+      +-- /                   -> host.docker.internal:3000   сайт-заглука
       +-- /<XRAY_PATH>        -> xray-ru:3000                 vpn
       +-- CONFIG_URL/configs/ -> /var/www/configs/             duckdns, файлы руками
                                      |
@@ -61,7 +61,15 @@ https на основной домен сайта, иностранный sni б
     XRAY_IP      ip eu-ноды, без порта
 
 `XRAY_PATH` не должен пересекаться с маршрутами сайта (`/system`, `/planet`,
-`/get_systems`, `/configs`).
+`/get_systems`, `/configs`). каноничный формат — с ведущим `/` и без завершающего:
+
+    XRAY_PATH=/wertujhgfds
+
+одинаковый в ru и eu, в клиенте `path` тот же. Xray нормализует путь сам и
+допишет `/`, но Angie нет: раньше значение без ведущего `/` давало
+`location wertujhgfds`, который никогда не совпадал с URI `/wertujhgfds/...`.
+Теперь оба Dockerfile нормализуют значение перед подстановкой, так что
+`wertujhgfds`, `/wertujhgfds` и `/wertujhgfds/` работают одинаково.
 
 ## Развертывание
 
@@ -69,14 +77,15 @@ https на основной домен сайта, иностранный sni б
 
        cp .env.example .env
 
-2. ru vps — сначала сайт из `hackaton`:
+2. ru vps — сначала поднять бекенд сайта-заглушки (postgres + web)
+   по его собственному compose-файлу:
 
-       cd hackaton && docker compose up -d --build
+       docker compose -f <путь к бекенду>/docker-compose.yml up -d --build
 
    `web` слушает `3000:3000`, `angie-ru` заходит на него через
-   `host.docker.internal:3000`. затем:
+   `host.docker.internal:3000`. затем в этом каталоге:
 
-       cd xray-config && docker compose --profile ru up -d --build
+       docker compose --profile ru up -d --build
 
 3. eu vps:
 
@@ -115,8 +124,20 @@ https на основной домен сайта, иностранный sni б
     docker compose --profile ru ps
     docker compose --profile eu ps
     curl -I https://DOMAIN_URL/
+    curl -si https://DOMAIN_URL/<XRAY_PATH>/     # 404 с пустым телом = ответ Xray
     curl -I https://CONFIG_URL/configs/<файл>
     docker compose --profile eu logs --tail=50 xray-eu
+
+после изменения `.env` пересоздавайте контейнеры — `env_file` читается только
+при создании:
+
+    docker compose --profile ru up -d --force-recreate angie-ru xray-ru
+    docker compose --profile eu up -d --force-recreate angie-eu xray-eu
+
+если `<XRAY_PATH>` отдаёт 404 с телом 207 байт (страница Flask), значит запрос
+ушёл на сайт мимо `location`. посмотреть, что реально подставилось:
+
+    docker exec angie-ru grep -nE 'server_name|location' /etc/angie/angie.conf
 
 проверка выхода warp из сети eu:
 
@@ -131,7 +152,7 @@ https на основной домен сайта, иностранный sni б
 
 сервера по 500 мб, поэтому:
 
-- `worker_processes 1` в angie, `gunicorn -w 1` в `hackaton`;
+- `worker_processes 1` в angie, `gunicorn -w 1` в бекенде сайта-заглушки;
 - postgres: `shared_buffers=32MB`, `work_mem=4MB`, `max_connections=20`, лимит 256M;
 - буферы xhttp снижены до `500000-1000000` и `20`;
 - логи docker ограничены: `max-size` 5m/50m, `max-file` 5;
