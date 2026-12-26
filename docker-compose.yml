@@ -6,7 +6,6 @@ services:
     restart: always
     ports:
       - "443:443"
-      - "[::]:443:443"
     volumes:
       - ./angie-eu/angie.conf.template:/etc/angie.conf.template:ro
       - ./angie-eu/acme:/var/lib/angie/acme/
