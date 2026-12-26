@@ -21,19 +21,19 @@
           "host": "${DOMAIN_URL}",
           "path": "${XRAY_PATH}",
           "mode": "auto",
-          "extra": {
-            "headers": {
-              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:145.0) Gecko/20100101 Firefox/145.0",
-              "Accept": "*/*",
-              "Accept-Language": "ru-RU,ru;q=0.8,en-US;q=0.5,en;q=0.3",
-              "Accept-Encoding": "gzip, deflate, br, zstd",
-              "Content-Type": "application/octet-stream"
-            },
-            "xPaddingBytes": "100-1000",
-            "noSSEHeader": false,
-            "scMaxEachPostBytes": "500000-1000000",
-            "scMaxBufferedPosts": 20
-          }
+          "xPaddingObfsMode": true,
+          "xPaddingKey": "_dc",
+          "xPaddingHeader": "Referer",
+          "xPaddingPlacement": "queryInHeader",
+          "xPaddingMethod": "tokenish",
+          "xPaddingBytes": "100-1000",
+          "sessionIDPlacement": "cookie",
+          "sessionIDKey": "_sid",
+          "seqPlacement": "cookie",
+          "seqKey": "_sq",
+          "scMaxEachPostBytes": "500000-1000000",
+          "scMinPostsIntervalMs": "10-50",
+          "scMaxBufferedPosts": 20
         }
       }
     }
@@ -45,7 +45,7 @@
       "settings": {
         "vnext": [
           {
-            "address": "${XRAY_IP}",
+            "address": "${XRAY_IPV6}",
             "port": 443,
             "users": [
               {
@@ -58,12 +58,15 @@
       },
       "streamSettings": {
         "network": "xhttp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "${XRAY_URL}"
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "${REALITY_SERVER_NAME}",
+          "fingerprint": "${TLS_FINGERPRINT}",
+          "password": "${REALITY_PUBLIC_KEY}",
+          "shortId": "${REALITY_SHORT_ID}"
         },
         "xhttpSettings": {
-          "host": "${XRAY_URL}",
+          "host": "${REALITY_SERVER_NAME}",
           "path": "${XRAY_PATH}",
           "mode": "auto"
         }

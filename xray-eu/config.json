@@ -12,7 +12,7 @@
   "inbounds": [
     {
       "listen": "0.0.0.0",
-      "port": 3000,
+      "port": 443,
       "protocol": "vless",
       "settings": {
         "clients": [
@@ -24,23 +24,21 @@
       },
       "streamSettings": {
         "network": "xhttp",
+        "security": "reality",
+        "realitySettings": {
+          "target": "${REALITY_TARGET}",
+          "serverNames": [
+            "${REALITY_SERVER_NAME}"
+          ],
+          "privateKey": "${REALITY_PRIVATE_KEY}",
+          "shortIds": [
+            "${REALITY_SHORT_ID}"
+          ]
+        },
         "xhttpSettings": {
-          "host": "${XRAY_URL}",
+          "host": "${REALITY_SERVER_NAME}",
           "path": "${XRAY_PATH}",
-          "mode": "auto",
-          "extra": {
-            "headers": {
-              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:145.0) Gecko/20100101 Firefox/145.0",
-              "Accept": "*/*",
-              "Accept-Language": "ru-RU,ru;q=0.8,en-US;q=0.5,en;q=0.3",
-              "Accept-Encoding": "gzip, deflate, br, zstd",
-              "Content-Type": "application/octet-stream"
-            },
-            "xPaddingBytes": "100-1000",
-            "noSSEHeader": false,
-            "scMaxEachPostBytes": "500000-1000000",
-            "scMaxBufferedPosts": 20
-          }
+          "mode": "auto"
         }
       }
     }

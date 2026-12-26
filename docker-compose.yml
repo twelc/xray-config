@@ -5,8 +5,8 @@ services:
     profiles: ["eu"]
     restart: always
     ports:
-      - "80:80"
       - "443:443"
+      - "[::]:443:443"
     volumes:
       - ./angie-eu/angie.conf.template:/etc/angie.conf.template:ro
       - ./angie-eu/acme:/var/lib/angie/acme/
@@ -20,7 +20,6 @@ services:
       # задаем переменные среды
       args:
         XRAY_URL: ${XRAY_URL}
-        XRAY_PATH: ${XRAY_PATH}
 
     env_file:
       - .env
@@ -73,7 +72,7 @@ services:
     restart: always
     env_file: .env
     expose:
-      - "3000"
+      - "443"
     networks:
       - app-network-eu
     volumes:
@@ -137,5 +136,11 @@ services:
 networks:
   app-network-eu:
     driver: bridge
+  # xray-ru подключается к eu по ipv6: контейнеру нужен ipv6-адрес и nat66 наружу
   app-network-ru:
     driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+        - subnet: fd00:7275:7275::/64

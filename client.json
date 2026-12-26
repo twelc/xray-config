@@ -1,0 +1,100 @@
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 1080,
+      "protocol": "socks",
+      "settings": {
+        "udp": true
+      }
+    },
+    {
+      "listen": "127.0.0.1",
+      "port": 1081,
+      "protocol": "http"
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "${DOMAIN_URL}",
+            "port": 443,
+            "users": [
+              {
+                "id": "${CLIENT_ID}",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "${DOMAIN_URL}",
+          "alpn": [
+            "h2"
+          ],
+          "fingerprint": "${TLS_FINGERPRINT}"
+        },
+        "xhttpSettings": {
+          "host": "${DOMAIN_URL}",
+          "path": "${XRAY_PATH}",
+          "mode": "packet-up",
+          "xPaddingObfsMode": true,
+          "xPaddingKey": "_dc",
+          "xPaddingHeader": "Referer",
+          "xPaddingPlacement": "queryInHeader",
+          "xPaddingMethod": "tokenish",
+          "xPaddingBytes": "100-1000",
+          "sessionIDPlacement": "cookie",
+          "sessionIDKey": "_sid",
+          "seqPlacement": "cookie",
+          "seqKey": "_sq",
+          "scMaxEachPostBytes": "500000-1000000",
+          "scMinPostsIntervalMs": "10-50",
+          "scMaxBufferedPosts": 20,
+          "xmux": {
+            "maxConnections": "4-6",
+            "hMaxRequestTimes": "600-900",
+            "hMaxReusableSecs": "1800-3000",
+            "hKeepAlivePeriod": 0
+          }
+        }
+      }
+    },
+    {
+      "tag": "direct",
+      "protocol": "freedom"
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole"
+    }
+  ],
+  "routing": {
+    "rules": [
+      {
+        "type": "field",
+        "ip": [
+          "127.0.0.0/8",
+          "10.0.0.0/8",
+          "172.16.0.0/12",
+          "192.168.0.0/16",
+          "::1/128",
+          "fc00::/7",
+          "fe80::/10"
+        ],
+        "outboundTag": "direct"
+      }
+    ]
+  }
+}
